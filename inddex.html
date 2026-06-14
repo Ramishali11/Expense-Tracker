@@ -1,0 +1,125 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex justify-center items-center min-h-screen">
+
+    <div class="bg-white p-6 rounded-lg shadow-lg w-[600px] ">
+        <h1 class="text-3xl font-bold text-center mb-5">
+            💰 Expense Tracker
+        </h1>
+
+        <div class="flex gap-2 mb-4">
+            <input
+                type="text"
+                id="expenseName"
+                placeholder="Expense Name"
+                class="border p-2 w-full rounded"
+            >
+
+            <input
+                type="number"
+                id="expenseAmount"
+                placeholder="Amount"
+                class="border p-2 w-full rounded"
+            >
+        </div>
+
+        <button
+            onclick="addExpense()"
+            class="bg-blue-500 text-white px-4 py-2 rounded w-full hover:bg-blue-600"
+        >
+            Add Expense
+        </button>
+
+        <h2 class="text-xl font-semibold mt-5">
+            Total Expense:
+            <span id="total">Rs 0</span>
+        </h2>
+
+        <ul id="expenseList" class="mt-4 space-y-2"></ul>
+    </div>
+
+    <script>
+        let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+        const expenseList = document.getElementById("expenseList");
+        const totalElement = document.getElementById("total");
+
+        function saveData() {
+            localStorage.setItem(
+                "expenses",
+                JSON.stringify(expenses)
+            );
+        }
+
+        function displayExpenses() {
+            expenseList.innerHTML = "";
+
+            let total = 0;
+
+            expenses.forEach((expense, index) => {
+                total += expense.amount;
+
+                expenseList.innerHTML += `
+                    <li class="flex justify-between items-center bg-gray-100 p-3 rounded">
+                        <div>
+                            <h3 class="font-semibold">${expense.name}</h3>
+                            <p>Rs ${expense.amount}</p>
+                        </div>
+
+                        <button
+                            onclick="deleteExpense(${index})"
+                            class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+                        >
+                            Delete
+                        </button>
+                    </li>
+                `;
+            });
+
+            totalElement.textContent = `Rs ${total}`;
+        }
+
+        function addExpense() {
+            const name =
+                document.getElementById("expenseName").value;
+
+            const amount =
+                Number(document.getElementById("expenseAmount").value);
+
+            if (name === "" || amount <= 0) {
+                alert("Please enter valid data!");
+                return;
+            }
+
+            expenses.push({
+                name,
+                amount
+            });
+
+            saveData();
+            displayExpenses();
+
+            document.getElementById("expenseName").value = "";
+            document.getElementById("expenseAmount").value = "";
+        }
+
+        function deleteExpense(index) {
+            expenses.splice(index, 1);
+            saveData();
+            displayExpenses();
+        }
+
+        displayExpenses();
+    </script>
+
+</body>
+</html>
